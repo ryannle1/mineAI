@@ -88,7 +88,7 @@ class OllamaProvider(AIProvider):
                 model=settings.model,
                 messages=messages,
                 format=response_format,
-                options={"temperature": settings.temperature, "num_ctx": settings.num_ctx},
+                options={"temperature": settings.temperature, "num_ctx": settings.num_ctx, "repeat_penalty": settings.repeat_penalty},
                 keep_alive=settings.keep_alive,
                 stream=False,
             )

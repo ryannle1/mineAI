@@ -104,19 +104,39 @@ def test_observation_is_inbound_lenient():
     assert parsed.agent.name == "Milo"
 
 
-def test_build_decision_format_narrows_enums_and_inlines():
+def test_build_decision_format_narrows_enums_and_requires_args():
     settings = Settings(provider="mock", _env_file=None)
     obs = Observation.model_validate(make_observation())
     fmt = build_decision_format(obs, settings)
     text = json.dumps(fmt)
     assert "$ref" not in text and "$defs" not in text
-    items = fmt["properties"]["tool_calls"]["items"]
-    assert items["properties"]["name"]["enum"] == ["farm.inspect", "farm.maintain", "farm.stop"]
-    args = items["properties"]["arguments"]["properties"]
-    assert args["field_id"]["enum"] == ["field_a"]
-    assert args["crate_id"]["enum"] == ["crate_a"]
-    assert set(args["mode"]["enum"]) == {"harvest_only", "replant_only", "harvest_and_replant"}
     assert fmt["properties"]["tool_calls"]["maxItems"] == 1
+    variants = fmt["properties"]["tool_calls"]["items"]["oneOf"]
+    by_name = {v["properties"]["name"]["const"]: v for v in variants}
+    assert set(by_name) == {"farm.inspect", "farm.maintain", "farm.stop"}
+
+    maintain_args = by_name["farm.maintain"]["properties"]["arguments"]
+    assert maintain_args["required"] == ["field_id", "mode"]
+    assert maintain_args["properties"]["field_id"]["enum"] == ["field_a"]
+    assert maintain_args["properties"]["crate_id"]["enum"] == ["crate_a"]
+    assert set(maintain_args["properties"]["mode"]["enum"]) == {
+        "harvest_only", "replant_only", "harvest_and_replant"}
+
+    inspect_args = by_name["farm.inspect"]["properties"]["arguments"]
+    assert inspect_args["required"] == ["field_id"]
+
+    stop_args = by_name["farm.stop"]["properties"]["arguments"]
+    assert stop_args["required"] == [] and stop_args["properties"] == {}
+
+
+def test_build_decision_format_drops_field_tools_without_fields():
+    settings = Settings(provider="mock", _env_file=None)
+    crate_only = [{"id": "crate_a", "type": "agent_crate", "visible": False, "state": {}}]
+    obs = Observation.model_validate(make_observation(objects=crate_only))
+    fmt = build_decision_format(obs, settings)
+    items = fmt["properties"]["tool_calls"]["items"]
+    # Only farm.stop can be offered: its variant is inlined without oneOf.
+    assert items["properties"]["name"]["const"] == "farm.stop"
 
 
 def test_build_decision_format_with_no_tools_forbids_calls():

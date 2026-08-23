@@ -85,7 +85,10 @@ async def test_format_kwarg_has_dynamic_enums_and_no_refs(provider, monkeypatch)
     fmt = fake.calls[0]["format"]
     text = json.dumps(fmt)
     assert "$ref" not in text and "$defs" not in text
-    assert fmt["properties"]["tool_calls"]["items"]["properties"]["arguments"]["properties"]["field_id"]["enum"] == ["field_a"]
+    variants = fmt["properties"]["tool_calls"]["items"]["oneOf"]
+    maintain = next(v for v in variants if v["properties"]["name"]["const"] == "farm.maintain")
+    assert maintain["properties"]["arguments"]["properties"]["field_id"]["enum"] == ["field_a"]
+    assert maintain["properties"]["arguments"]["required"] == ["field_id", "mode"]
     assert fake.calls[0]["stream"] is False
     assert fake.calls[0]["options"]["num_ctx"] == 8192
 

@@ -157,43 +157,59 @@ TOOL_ARGUMENT_KEYS: dict[str, dict[str, set[str]]] = {
 def build_decision_format(obs: Observation, settings: Settings) -> dict[str, Any]:
     """Build the per-request JSON schema sent to Ollama as ``format``.
 
-    Enums are narrowed to what this request actually allows, which makes the
-    model structurally incapable of emitting unregistered object ids or
-    disallowed tools. The schema must stay fully inlined: Ollama's
-    schema-to-grammar converter mishandles $ref/$defs (ollama#8444).
+    Enums are narrowed to what this request actually allows, and each tool is
+    its own oneOf variant with its required arguments GRAMMATICALLY required -
+    small models otherwise omit them. The model is structurally incapable of
+    emitting unregistered object ids, disallowed tools, or incomplete calls.
+    The schema must stay fully inlined: Ollama's schema-to-grammar converter
+    mishandles $ref/$defs (ollama#8444).
     """
     tool_names = obs.allowed_tool_names()
     field_ids = obs.field_ids()
     crate_ids = obs.crate_ids()
     modes = obs.allowed_modes()
 
-    if not tool_names:
+    def id_schema(ids: list[str]) -> dict[str, Any]:
+        return {"type": "string", "enum": ids}
+
+    variants: list[dict[str, Any]] = []
+    for name in tool_names:
+        required = sorted(TOOL_ARGUMENT_KEYS[name]["required"])
+        allowed = TOOL_ARGUMENT_KEYS[name]["allowed"]
+        properties: dict[str, Any] = {}
+        if "field_id" in allowed and field_ids:
+            properties["field_id"] = id_schema(field_ids)
+        if "crate_id" in allowed and crate_ids:
+            properties["crate_id"] = id_schema(crate_ids)
+        if "mode" in allowed and modes:
+            properties["mode"] = {"type": "string", "enum": modes}
+        # A tool whose required argument has no registered target cannot be
+        # offered at all (e.g. farm.inspect with zero fields registered).
+        if any(key not in properties for key in required):
+            continue
+        variants.append({
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["name", "arguments"],
+            "properties": {
+                "name": {"const": name},
+                "arguments": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": required,
+                    "properties": properties,
+                },
+            },
+        })
+
+    if not variants:
         tool_calls_schema: dict[str, Any] = {"type": "array", "maxItems": 0}
     else:
-        argument_properties: dict[str, Any] = {}
-        if field_ids:
-            argument_properties["field_id"] = {"type": "string", "enum": field_ids}
-        if crate_ids:
-            argument_properties["crate_id"] = {"type": "string", "enum": crate_ids}
-        if modes and "farm.maintain" in tool_names:
-            argument_properties["mode"] = {"type": "string", "enum": modes}
         tool_calls_schema = {
             "type": "array",
             "minItems": 0,
             "maxItems": 1,
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["name", "arguments"],
-                "properties": {
-                    "name": {"type": "string", "enum": tool_names},
-                    "arguments": {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "properties": argument_properties,
-                    },
-                },
-            },
+            "items": {"oneOf": variants} if len(variants) > 1 else variants[0],
         }
 
     return {

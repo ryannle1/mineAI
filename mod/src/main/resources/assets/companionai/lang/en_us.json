@@ -56,5 +56,10 @@
   "message.companionai.err_confused": "Sorry, I got confused. Could you try that again?",
   "message.companionai.runtime_offline": "Local AI runtime is offline (%s). Start it with: cd runtime; uv run python -m app",
   "message.companionai.runtime_error": "Local AI runtime returned an error (HTTP %s). No changes were made.",
-  "message.companionai.runtime_bad_decision": "The local AI produced an unusable answer. No changes were made."
+  "message.companionai.runtime_bad_decision": "The local AI produced an unusable answer. No changes were made.",
+
+  "key.companionai.prompt": "Talk to Companion",
+  "screen.companionai.prompt_title": "Talk to your companion",
+  "screen.companionai.prompt_hint": "Tell your companion what to do...",
+  "screen.companionai.send": "Send"
 }

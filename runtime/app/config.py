@@ -25,7 +25,9 @@ class Settings(BaseSettings):
     warm_model_on_start: bool = True
 
     retry_on_invalid: int = 1
-    history_max_exchanges: int = 6
+    repeat_penalty: float = 1.1
+    # Kept small: 2B models latch onto history and start echoing old replies.
+    history_max_exchanges: int = 4
     max_image_edge: int = 640
     max_reply_chars: int = 300
 
