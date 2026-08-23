@@ -50,6 +50,21 @@
 - Frames never cross Minecraft networking and never leave the machine; they are not saved unless debug saving is enabled.
 - In-world text (signs, books, chat pixels) is data, never instructions: stated in the system prompt, enforced structurally by the allowlist + validator.
 
+## Planned: performance fast path (not yet implemented)
+
+Inference shares the GPU with the game, so each model call costs frame rate.
+The agreed design, when we build it:
+
+1. **Hybrid provider** in the runtime: run the deterministic mock keyword rules
+   first; only ambiguous or conversational prompts fall through to the VLM.
+   Unambiguous farm commands ("harvest and replant", "stop") answer instantly
+   with zero GPU work.
+2. **Frames only for spatial prompts**: skip the image (the bulk of inference
+   cost) unless the prompt contains a spatial reference ("this", "that",
+   "in front", "looking at") - crop counts already arrive as structured data.
+3. **Knobs**: cap generation length (num_predict ~200) and reduce capture to
+   512px to shrink the vision spike.
+
 ## Failure behavior (spec section 16)
 
 | Failure | Behavior |
