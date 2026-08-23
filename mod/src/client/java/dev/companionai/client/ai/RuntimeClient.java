@@ -16,7 +16,10 @@ public final class RuntimeClient {
 	/** Literal 127.0.0.1: "localhost" can resolve to ::1 on Windows and stall. */
 	public static final String DEFAULT_BASE_URL = "http://127.0.0.1:8765";
 
+	// HTTP/1.1 forced: the default client attempts an h2c upgrade on plain http,
+	// which uvicorn mishandles - the request arrives with an empty body (422).
 	private static final HttpClient HTTP = HttpClient.newBuilder()
+			.version(HttpClient.Version.HTTP_1_1)
 			.connectTimeout(Duration.ofSeconds(3))
 			.build();
 
