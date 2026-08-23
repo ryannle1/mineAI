@@ -176,6 +176,23 @@ public class CompanionEntity extends PathfinderMob {
 		this.lastFieldId = lastFieldId;
 	}
 
+	/**
+	 * Recovery path: sneak-interact with an empty hand adopts a companion whose
+	 * owner is absent (offline or a lost profile). Keeps orphaned companions
+	 * usable without ever letting anyone steal one from a present owner.
+	 */
+	@Override
+	protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+		if (!level().isClientSide() && player.isShiftKeyDown()
+				&& player.getItemInHand(hand).isEmpty() && !isOwner(player) && getOwner() == null) {
+			setOwnerUuid(player.getUUID());
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+					"message.companionai.adopted", getName().getString()));
+			return net.minecraft.world.InteractionResult.SUCCESS_SERVER;
+		}
+		return super.mobInteract(player, hand);
+	}
+
 	// ------------------------------------------------------------------
 	// A hovering robot takes no fall damage and never despawns
 	// ------------------------------------------------------------------

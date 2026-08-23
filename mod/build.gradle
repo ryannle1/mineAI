@@ -13,6 +13,12 @@ loom {
 	}
 
 	runs {
+		client {
+			// Stable dev identity: without this every runClient gets a random
+			// Player### username (= new UUID), orphaning the owner-bound
+			// companion and the player inventory.
+			programArgs "--username", "Player75"
+		}
 		gametest {
 			inherit server
 			name "Game Test"

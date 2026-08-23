@@ -20,6 +20,7 @@
   "message.companionai.crate_locked": "This Agent Crate is bound to another player.",
   "message.companionai.not_your_companion": "This is not your companion.",
   "message.companionai.module_installed": "Farming Module installed. %s can now maintain fields.",
+  "message.companionai.adopted": "%s is now bound to you (its previous owner is gone).",
   "message.companionai.module_already_installed": "%s already has a Farming Module installed.",
 
   "message.companionai.job_started": "%s is heading to %s.",
