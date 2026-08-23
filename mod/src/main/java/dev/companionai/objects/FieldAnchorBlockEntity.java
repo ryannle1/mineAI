@@ -107,12 +107,6 @@ public class FieldAnchorBlockEntity extends BlockEntity {
 
 	// ------------------------------------------------------------------
 
-	public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, FieldAnchorBlockEntity anchor) {
-		// The farming job state machine steps here (Milestone B).
-	}
-
-	// ------------------------------------------------------------------
-
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);

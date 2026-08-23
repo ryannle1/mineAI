@@ -1,5 +1,7 @@
 package dev.companionai;
 
+import dev.companionai.commands.CompanionTestCommand;
+import dev.companionai.jobs.JobManager;
 import dev.companionai.registry.ModBlockEntities;
 import dev.companionai.registry.ModBlocks;
 import dev.companionai.registry.ModComponents;
@@ -25,6 +27,8 @@ public class CompanionAiMod implements ModInitializer {
 		ModBlockEntities.init();
 		ModItems.init();
 		ModEntities.init();
+		JobManager.init();
+		CompanionTestCommand.init();
 		LOGGER.info("Companion AI initialized");
 	}
 

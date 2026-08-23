@@ -2,7 +2,6 @@ package dev.companionai.objects;
 
 import com.mojang.serialization.MapCodec;
 
-import dev.companionai.registry.ModBlockEntities;
 import dev.companionai.skills.farming.FieldScanner;
 
 import net.minecraft.core.BlockPos;
@@ -69,13 +68,6 @@ public class FieldAnchorBlock extends BaseEntityBlock {
 	@Nullable
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new FieldAnchorBlockEntity(pos, state);
-	}
-
-	@Override
-	@Nullable
-	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return level.isClientSide() ? null
-				: createTickerHelper(type, ModBlockEntities.FIELD_ANCHOR, FieldAnchorBlockEntity::serverTick);
 	}
 
 	@Override

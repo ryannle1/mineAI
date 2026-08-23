@@ -11,6 +11,16 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		gametest {
+			inherit server
+			name "Game Test"
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/junit.xml"
+			runDir "build/gametest"
+		}
+	}
 }
 
 dependencies {

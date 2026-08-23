@@ -16,6 +16,9 @@
 		],
 		"client": [
 			"dev.companionai.client.CompanionAiClient"
+		],
+		"fabric-gametest": [
+			"dev.companionai.gametest.FarmingGameTests"
 		]
 	},
 	"mixins": [],
