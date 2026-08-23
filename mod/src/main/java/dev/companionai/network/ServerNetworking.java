@@ -67,14 +67,18 @@ public final class ServerNetworking {
 		}
 		if (prompt.startsWith("@")) {
 			int space = prompt.indexOf(' ');
-			String addressed = space > 0 ? prompt.substring(1, space) : prompt.substring(1);
-			Optional<CompanionEntity> companion =
-					CompanionManager.byOwner(player.level().getServer(), player.getUUID());
-			if (companion.isEmpty()
-					|| !companion.get().getName().getString().equalsIgnoreCase(addressed)) {
-				player.sendSystemMessage(Component.translatable(
-						"message.companionai.err_no_companion_named", addressed));
-				return;
+			String addressed = (space > 0 ? prompt.substring(1, space) : prompt.substring(1)).strip();
+			// "@ message" (no name) always means the player's own companion; a
+			// name must match it case-insensitively.
+			if (!addressed.isEmpty()) {
+				Optional<CompanionEntity> companion =
+						CompanionManager.byOwner(player.level().getServer(), player.getUUID());
+				if (companion.isEmpty()
+						|| !companion.get().getName().getString().equalsIgnoreCase(addressed)) {
+					player.sendSystemMessage(Component.translatable(
+							"message.companionai.err_no_companion_named", addressed));
+					return;
+				}
 			}
 			prompt = space > 0 ? prompt.substring(space + 1).strip() : "";
 			if (prompt.isEmpty()) {

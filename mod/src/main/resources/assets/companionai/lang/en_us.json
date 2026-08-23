@@ -36,6 +36,8 @@
   "message.companionai.job_note_crate_full": "The crate is full - I will wait until there is room.",
   "message.companionai.job_note_stopped_crate_full": "I stopped while the crate was full.",
   "message.companionai.job_setup_gone": "Something I needed disappeared, so I stopped safely.",
+  "message.companionai.job_watchdog": "That was taking far too long, so I stopped to be safe.",
+  "message.companionai.still_thinking": "Still thinking about your last request...",
   "message.companionai.job_companion_gone": "Your companion is gone - the job was cancelled.",
   "message.companionai.job_anchor_removed": "The Field Anchor is gone - I stopped safely.",
   "message.companionai.job_crate_removed": "The Agent Crate is gone - I stopped safely.",

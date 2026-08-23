@@ -29,6 +29,8 @@ log = logging.getLogger("companion.api")
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level.upper())
+    if settings.log_to_file:
+        _attach_file_logging(settings)
 
     provider = get_provider(settings)
     memory = ConversationMemory(settings.data_dir, settings.history_max_exchanges)
@@ -97,14 +99,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     @app.post("/v1/decide", response_model=Decision)
-    async def decide(obs: Observation, request: Request) -> Decision:
+    async def decide(obs: Observation, request: Request):
         request.state.request_id = obs.request_id
         started = time.perf_counter()
         if settings.debug_save_frames:
             save_debug_frames(settings, obs)
-        async with locks[obs.agent.id]:
+
+        # Never queue prompts behind a slow model call: if this companion is
+        # already deciding, answer 409 immediately so the game stays responsive.
+        lock = locks[obs.agent.id]
+        try:
+            await asyncio.wait_for(lock.acquire(), timeout=3.0)
+        except asyncio.TimeoutError:
+            log.warning("decide request_id=%s rejected: agent %s busy", obs.request_id, obs.agent.id)
+            return JSONResponse(status_code=409, content={
+                "error": {"code": "busy", "message": "still working on the previous prompt",
+                          "request_id": obs.request_id}})
+        try:
             history = memory.get(obs.agent.id)
-            decision = await provider.decide(obs, history)
+            # Hard ceiling even through validation retries, so the lock can
+            # never be held indefinitely by one wedged call.
+            decision = await asyncio.wait_for(
+                provider.decide(obs, history), timeout=settings.timeout_seconds + 30)
             memory.append(
                 obs.agent.id,
                 Exchange(
@@ -114,6 +130,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     ts=time.time(),
                 ),
             )
+        except asyncio.TimeoutError as error:
+            raise ProviderTimeout(
+                f"decide exceeded {settings.timeout_seconds + 30:.0f}s overall") from error
+        finally:
+            lock.release()
         log.info(
             "decide request_id=%s agent=%s tool=%s clarify=%s duration_ms=%d",
             obs.request_id,
@@ -131,6 +152,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return SummarizeResponse(summary=summary)
 
     return app
+
+
+def _attach_file_logging(settings: Settings) -> None:
+    """Mirror logs to data_dir/runtime.log so detached/background runs stay debuggable."""
+    try:
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        log_path = (settings.data_dir / "runtime.log").resolve()
+        root_logger = logging.getLogger()
+        for handler in root_logger.handlers:
+            if isinstance(handler, logging.FileHandler) and handler.baseFilename == str(log_path):
+                return
+        file_handler = logging.FileHandler(log_path, encoding="utf-8")
+        file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+        root_logger.addHandler(file_handler)
+    except Exception as error:
+        log.warning("could not attach file logging: %s", error)
 
 
 def save_debug_frames(settings: Settings, obs: Observation) -> None:

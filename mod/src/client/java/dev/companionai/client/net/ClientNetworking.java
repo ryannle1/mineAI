@@ -70,6 +70,12 @@ public final class ClientNetworking {
 			CompanionAiMod.LOGGER.warn("Companion runtime unreachable: {}", error.getMessage());
 			return;
 		}
+		if (response.statusCode() == 409) {
+			// The runtime is still working on the previous prompt; keep the
+			// Thinking HUD and just nudge the player.
+			client.player.sendOverlayMessage(Component.translatable("message.companionai.still_thinking"));
+			return;
+		}
 		if (response.statusCode() != 200) {
 			ClientHudState.clear();
 			client.player.sendSystemMessage(Component.translatable(

@@ -41,24 +41,20 @@ public class ObjectRegistryState extends SavedData {
 	}
 
 	private static final Codec<ObjectRegistryState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.unboundedMap(Codec.STRING, ObjectRecord.CODEC).fieldOf("objects").forGetter(state -> state.objects),
-			Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("counters").forGetter(state -> state.counters)
+			Codec.unboundedMap(Codec.STRING, ObjectRecord.CODEC).fieldOf("objects").forGetter(state -> state.objects)
 	).apply(instance, ObjectRegistryState::new));
 
 	public static final SavedDataType<ObjectRegistryState> TYPE = new SavedDataType<>(
 			CompanionAiMod.id("object_registry"), ObjectRegistryState::new, CODEC, null);
 
 	private final Map<String, ObjectRecord> objects;
-	private final Map<String, Integer> counters;
 
 	public ObjectRegistryState() {
 		this.objects = new HashMap<>();
-		this.counters = new HashMap<>();
 	}
 
-	private ObjectRegistryState(Map<String, ObjectRecord> objects, Map<String, Integer> counters) {
+	private ObjectRegistryState(Map<String, ObjectRecord> objects) {
 		this.objects = new HashMap<>(objects);
-		this.counters = new HashMap<>(counters);
 	}
 
 	public static ObjectRegistryState get(MinecraftServer server) {
@@ -113,13 +109,14 @@ public class ObjectRegistryState extends SavedData {
 		return Map.copyOf(objects);
 	}
 
+	/** Lowest free suffix: destroying field_a frees the name for the next anchor. */
 	private String allocateId(String prefix) {
-		String id;
-		do {
-			int count = counters.merge(prefix, 1, Integer::sum) - 1;
-			id = prefix + "_" + (count < 26 ? String.valueOf((char) ('a' + count)) : String.valueOf(count));
-		} while (objects.containsKey(id));
-		return id;
+		for (int n = 0; ; n++) {
+			String id = prefix + "_" + (n < 26 ? String.valueOf((char) ('a' + n)) : String.valueOf(n));
+			if (!objects.containsKey(id)) {
+				return id;
+			}
+		}
 	}
 
 	/** "field_a" -> "Field A" for chat messages. */

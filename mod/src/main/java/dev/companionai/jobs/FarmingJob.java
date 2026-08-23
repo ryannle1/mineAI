@@ -41,6 +41,7 @@ public class FarmingJob {
 	private static final int MOVE_RECHECK_TICKS = 10;
 	private static final int PAUSE_RETRY_TICKS = 100;
 	private static final int MOVE_TIMEOUT_TICKS = 400;
+	private static final int MAX_ACTIVE_TICKS = 6000; // 5 min of non-paused work
 	private static final double ANCHOR_REACH_SQ = 6.25; // 2.5 blocks
 
 	public enum Phase {
@@ -73,6 +74,7 @@ public class FarmingJob {
 	private Phase resumePhase = Phase.WORK;
 	private int cooldown;
 	private int moveTicks;
+	private int activeTicks;
 	private boolean cancelRequested;
 	private boolean crateFullNoteSent;
 
@@ -135,6 +137,12 @@ public class FarmingJob {
 
 	public void tick(MinecraftServer server) {
 		if (phase == Phase.DONE) {
+			return;
+		}
+		// Watchdog: a job actively working (not paused) far beyond any sane
+		// duration is wedged - stop it safely rather than blocking forever.
+		if (phase != Phase.PAUSED && ++activeTicks > MAX_ACTIVE_TICKS) {
+			finishNow(server, Component.translatable("message.companionai.job_watchdog"));
 			return;
 		}
 		if (cooldown > 0) {

@@ -8,7 +8,7 @@ from tests.helpers import make_observation
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(provider="mock", data_dir=tmp_path / "data", _env_file=None)
+    return Settings(provider="mock", data_dir=tmp_path / "data", log_to_file=False, _env_file=None)
 
 
 @pytest.fixture

@@ -31,10 +31,26 @@ public final class ChatPromptInterceptor {
 		}
 		int space = message.indexOf(' ');
 		String addressed = (space > 0 ? message.substring(1, space) : message.substring(1)).strip();
-		if (addressed.isEmpty() || !isLoadedCompanionName(client, addressed)) {
+		// "@ do something" (no name) addresses your companion directly; a name is
+		// matched case-insensitively against loaded companions.
+		if (addressed.isEmpty()) {
+			if (!anyCompanionNearby(client)) {
+				return true;
+			}
+		} else if (!isLoadedCompanionName(client, addressed)) {
 			return true;
 		}
 		ClientPlayNetworking.send(new ModPayloads.PromptSubmitPayload(message));
+		return false;
+	}
+
+	private static boolean anyCompanionNearby(Minecraft client) {
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof CompanionEntity companion
+					&& companion.distanceToSqr(client.player) <= MAX_ADDRESS_RANGE_SQ) {
+				return true;
+			}
+		}
 		return false;
 	}
 

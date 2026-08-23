@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     mock_delay_ms: int = 0
     data_dir: Path = Path("./data")
     log_level: str = "INFO"
+    log_to_file: bool = True
 
 
 @lru_cache
