@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://companion-ai.local/protocol/observation.schema.json",
+  "title": "ObservationBundle",
+  "description": "Request from the Minecraft mod to the AI runtime (POST /v1/decide). Inbound-lenient: unknown fields are ignored by the runtime so the mod may evolve first.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["request_id", "player_prompt", "agent"],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "player_prompt": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "frames": {
+      "type": "array",
+      "maxItems": 2,
+      "default": [],
+      "items": { "type": "string", "contentEncoding": "base64", "contentMediaType": "image/jpeg" }
+    },
+    "agent": { "$ref": "#/$defs/agent" },
+    "objects": { "type": "array", "default": [], "items": { "$ref": "#/$defs/world_object" } },
+    "allowed_tools": { "type": "array", "default": [], "items": { "$ref": "#/$defs/allowed_tool" } }
+  },
+  "$defs": {
+    "object_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "tool_name": { "enum": ["farm.inspect", "farm.maintain", "farm.stop"] },
+    "maintain_mode": { "enum": ["harvest_only", "replant_only", "harvest_and_replant"] },
+    "agent": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/object_id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "personality": { "type": "string", "maxLength": 200, "default": "friendly, practical, concise" },
+        "installed_modules": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "memory_summary": { "type": ["string", "null"], "maxLength": 600, "default": null },
+        "preferences": { "type": "object", "additionalProperties": true, "default": {} }
+      }
+    },
+    "world_object": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/object_id" },
+        "type": { "enum": ["field_anchor", "agent_crate", "companion"] },
+        "visible": { "type": "boolean", "default": false },
+        "screen_box": {
+          "type": ["array", "null"],
+          "default": null,
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 },
+          "description": "Normalized [x1, y1, x2, y2], origin top-left, only when visible."
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": true,
+          "default": {},
+          "description": "Skill-specific authoritative state, e.g. {crop, mature, immature, empty_farmland, linked_crate} or {wheat_seeds, free_slots}."
+        }
+      }
+    },
+    "allowed_tool": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/tool_name" },
+        "target_types": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "arguments": {
+          "type": ["object", "null"],
+          "default": null,
+          "additionalProperties": { "type": "array", "items": { "type": "string" } },
+          "description": "Argument name -> list of allowed enum values, e.g. {\"mode\": [\"harvest_only\", \"replant_only\", \"harvest_and_replant\"]}."
+        }
+      }
+    }
+  }
+}

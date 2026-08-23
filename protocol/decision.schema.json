@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://companion-ai.local/protocol/decision.schema.json",
+  "title": "AgentDecision",
+  "description": "Response from the AI runtime to the Minecraft mod (200 body of POST /v1/decide). Outbound-strict: the mod must reject anything not matching. Per-tool argument requirements (farm.inspect: field_id; farm.maintain: field_id + mode, crate_id optional; farm.stop: none) are validated in code on both sides.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reply", "needs_clarification", "tool_calls"],
+  "properties": {
+    "reply": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "needs_clarification": { "type": "boolean" },
+    "tool_calls": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "arguments"],
+        "properties": {
+          "name": { "enum": ["farm.inspect", "farm.maintain", "farm.stop"] },
+          "arguments": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+              "crate_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+              "mode": { "enum": ["harvest_only", "replant_only", "harvest_and_replant"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

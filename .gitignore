@@ -1,0 +1,37 @@
+# Gradle / Java (mod)
+mod/.gradle/
+mod/build/
+mod/out/
+mod/classes/
+mod/run/
+mod/bin/
+*.launch
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Python (runtime)
+runtime/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+runtime/data/
+runtime/.env
+
+# Claude Code session state
+.claude/
+
+# OS
+*.DS_Store
+Thumbs.db

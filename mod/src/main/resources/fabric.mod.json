@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "companionai",
+	"version": "${version}",
+	"name": "Companion AI",
+	"description": "A craftable AI companion: a local vision-language model decides intent, deterministic mod code executes mechanics.",
+	"authors": [
+		"ryanm"
+	],
+	"contact": {},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.companionai.CompanionAiMod"
+		],
+		"client": [
+			"dev.companionai.client.CompanionAiClient"
+		]
+	},
+	"mixins": [],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
