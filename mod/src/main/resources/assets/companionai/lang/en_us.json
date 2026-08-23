@@ -51,5 +51,10 @@
   "message.companionai.err_crate_unloaded": "The Agent Crate is not accessible right now.",
   "message.companionai.err_too_far": "That field is too far away.",
   "message.companionai.err_busy": "The companion is already working on a job.",
-  "message.companionai.err_no_active_job": "There is nothing to stop."
+  "message.companionai.err_no_active_job": "There is nothing to stop.",
+  "message.companionai.err_no_companion_named": "You do not have a companion named %s.",
+  "message.companionai.err_confused": "Sorry, I got confused. Could you try that again?",
+  "message.companionai.runtime_offline": "Local AI runtime is offline (%s). Start it with: cd runtime; uv run python -m app",
+  "message.companionai.runtime_error": "Local AI runtime returned an error (HTTP %s). No changes were made.",
+  "message.companionai.runtime_bad_decision": "The local AI produced an unusable answer. No changes were made."
 }

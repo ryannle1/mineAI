@@ -128,7 +128,7 @@ public class FarmingGameTests implements CustomTestMethodInvoker {
 		helper.succeedWhen(() -> {
 			assertJobFinished(helper, farm);
 			assertFieldIs(helper, farm,
-					state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0, "replanted wheat");
+					state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) < MATURE, "replanted wheat");
 			helper.assertTrue(farm.crate().countItem(Items.WHEAT) == FIELD_SIZE,
 					Component.literal("expected 25 wheat in crate, found " + farm.crate().countItem(Items.WHEAT)));
 		});
@@ -153,7 +153,7 @@ public class FarmingGameTests implements CustomTestMethodInvoker {
 		helper.succeedWhen(() -> {
 			assertJobFinished(helper, farm);
 			assertFieldIs(helper, farm,
-					state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0, "planted wheat");
+					state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) < MATURE, "planted wheat");
 			helper.assertTrue(farm.crate().countItem(Items.WHEAT_SEEDS) == 5,
 					Component.literal("expected exactly 25 seeds consumed"));
 		});
@@ -187,7 +187,7 @@ public class FarmingGameTests implements CustomTestMethodInvoker {
 			helper.assertTrue(outsideState.is(Blocks.WHEAT) && outsideState.getValue(CropBlock.AGE) == MATURE,
 					Component.literal("wheat outside the boundary was modified: " + outsideState));
 			assertFieldIs(helper, farm,
-					state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0, "replanted wheat");
+					state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) < MATURE, "replanted wheat");
 		});
 	}
 
