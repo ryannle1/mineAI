@@ -23,6 +23,10 @@ public class CompanionRenderer extends MobRenderer<CompanionEntity, CompanionRen
 	public void extractRenderState(CompanionEntity entity, CompanionRenderState state, float tickDelta) {
 		super.extractRenderState(entity, state, tickDelta);
 		state.channeling = entity.isChanneling();
+		String bubble = dev.companionai.client.ClientSpeechBubbles.active(entity.getId());
+		if (bubble != null) {
+			state.nameTag = net.minecraft.network.chat.Component.literal(bubble);
+		}
 	}
 
 	@Override

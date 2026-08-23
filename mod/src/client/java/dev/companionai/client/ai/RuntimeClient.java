@@ -43,6 +43,16 @@ public final class RuntimeClient {
 		return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString());
 	}
 
+	public static CompletableFuture<HttpResponse<String>> summarizeMemory(String agentId) {
+		HttpRequest request = HttpRequest.newBuilder()
+				.uri(URI.create(baseUrl() + "/v1/summarize-memory"))
+				.timeout(Duration.ofSeconds(30))
+				.header("Content-Type", "application/json")
+				.POST(HttpRequest.BodyPublishers.ofString("{\"agent_id\": \"" + agentId + "\"}"))
+				.build();
+		return HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+	}
+
 	private RuntimeClient() {
 	}
 }

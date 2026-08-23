@@ -37,11 +37,14 @@ public class CompanionEntity extends PathfinderMob {
 
 	private static final EntityDataAccessor<Byte> DATA_STATE =
 			SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BYTE);
+	// Synced so client screens can show them without extra round-trips.
+	private static final EntityDataAccessor<String> DATA_PERSONALITY =
+			SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
+	private static final EntityDataAccessor<String> DATA_MODULE =
+			SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
 
 	@Nullable
 	private UUID ownerUuid;
-	private String personality = DEFAULT_PERSONALITY;
-	private String installedModule = "";
 	private String memorySummary = "";
 	private String lastFieldId = "";
 
@@ -77,6 +80,20 @@ public class CompanionEntity extends PathfinderMob {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_STATE, (byte) CompanionState.IDLE.ordinal());
+		builder.define(DATA_PERSONALITY, DEFAULT_PERSONALITY);
+		builder.define(DATA_MODULE, "");
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide() && isChanneling() && this.random.nextInt(3) == 0) {
+			level().addParticle(net.minecraft.core.particles.ParticleTypes.ENCHANT,
+					getX() + (this.random.nextDouble() - 0.5) * 0.8,
+					getY() + 0.6 + (this.random.nextDouble() - 0.5) * 0.4,
+					getZ() + (this.random.nextDouble() - 0.5) * 0.8,
+					0.0, -0.4, 0.0);
+		}
 	}
 
 	// ------------------------------------------------------------------
@@ -124,23 +141,23 @@ public class CompanionEntity extends PathfinderMob {
 	}
 
 	public String getInstalledModule() {
-		return installedModule;
+		return this.entityData.get(DATA_MODULE);
 	}
 
 	public void setInstalledModule(String moduleId) {
-		this.installedModule = moduleId;
+		this.entityData.set(DATA_MODULE, moduleId);
 	}
 
 	public boolean hasFarmingModule() {
-		return FARMING_MODULE_ID.equals(installedModule);
+		return FARMING_MODULE_ID.equals(getInstalledModule());
 	}
 
 	public String getPersonality() {
-		return personality;
+		return this.entityData.get(DATA_PERSONALITY);
 	}
 
 	public void setPersonality(String personality) {
-		this.personality = personality;
+		this.entityData.set(DATA_PERSONALITY, personality);
 	}
 
 	public String getMemorySummary() {
@@ -181,8 +198,8 @@ public class CompanionEntity extends PathfinderMob {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.storeNullable("Owner", UUIDUtil.CODEC, ownerUuid);
-		output.putString("Personality", personality);
-		output.putString("InstalledModule", installedModule);
+		output.putString("Personality", getPersonality());
+		output.putString("InstalledModule", getInstalledModule());
 		output.putString("MemorySummary", memorySummary);
 		output.putString("LastFieldId", lastFieldId);
 	}
@@ -191,8 +208,8 @@ public class CompanionEntity extends PathfinderMob {
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		this.ownerUuid = input.read("Owner", UUIDUtil.CODEC).orElse(null);
-		this.personality = input.getStringOr("Personality", DEFAULT_PERSONALITY);
-		this.installedModule = input.getStringOr("InstalledModule", "");
+		setPersonality(input.getStringOr("Personality", DEFAULT_PERSONALITY));
+		setInstalledModule(input.getStringOr("InstalledModule", ""));
 		this.memorySummary = input.getStringOr("MemorySummary", "");
 		this.lastFieldId = input.getStringOr("LastFieldId", "");
 	}

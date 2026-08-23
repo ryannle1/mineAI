@@ -61,5 +61,23 @@
   "key.companionai.prompt": "Talk to Companion",
   "screen.companionai.prompt_title": "Talk to your companion",
   "screen.companionai.prompt_hint": "Tell your companion what to do...",
-  "screen.companionai.send": "Send"
+  "screen.companionai.send": "Send",
+
+  "screen.companionai.companion_title": "Companion",
+  "screen.companionai.name_label": "Name",
+  "screen.companionai.personality_label": "Personality: %s",
+  "screen.companionai.module_label": "Installed module: %s",
+  "screen.companionai.no_module": "None",
+  "screen.companionai.ai_connected": "Local AI: Connected (%s)",
+  "screen.companionai.ai_degraded": "Local AI: Problem - check runtime (%s)",
+  "screen.companionai.ai_offline": "Local AI: Offline",
+  "screen.companionai.job_label": "Active job: %s",
+  "screen.companionai.job_none": "None",
+  "screen.companionai.cancel_job": "Cancel Job",
+  "screen.companionai.done": "Done",
+
+  "personality.companionai.friendly": "Friendly & practical",
+  "personality.companionai.cheerful": "Cheerful & dramatic",
+  "personality.companionai.dry": "Dry & laconic",
+  "personality.companionai.formal": "Formal & thorough"
 }

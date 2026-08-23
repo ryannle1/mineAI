@@ -24,31 +24,41 @@ public final class ClientNetworking {
 
 		ClientPlayNetworking.registerGlobalReceiver(ModPayloads.HudStatusPayload.TYPE,
 				(payload, context) -> ClientHudState.set(payload.status()));
+
+		ClientPlayNetworking.registerGlobalReceiver(ModPayloads.CompanionSpeechPayload.TYPE,
+				(payload, context) -> dev.companionai.client.ClientSpeechBubbles.show(
+						payload.entityId(), payload.text()));
+
+		ClientPlayNetworking.registerGlobalReceiver(ModPayloads.OpenCompanionScreenPayload.TYPE,
+				(payload, context) -> context.client().gui.setScreen(
+						new dev.companionai.client.ui.CompanionScreen(payload.entityId())));
 	}
 
 	private static void handleObservation(Minecraft client, String observationJson) {
 		JsonObject observation;
 		String requestId;
 		String agentName;
+		String agentId;
 		try {
 			observation = JsonParser.parseString(observationJson).getAsJsonObject();
 			requestId = observation.get("request_id").getAsString();
 			agentName = observation.getAsJsonObject("agent").get("name").getAsString();
+			agentId = observation.getAsJsonObject("agent").get("id").getAsString();
 		} catch (Exception e) {
 			CompanionAiMod.LOGGER.warn("Bad observation state from server: {}", e.getMessage());
 			return;
 		}
 
-		// Attach frames + screen boxes (no-op until the capture milestone), then
-		// hand the completed bundle to the local runtime off-thread.
+		// Attach a captured frame + screen boxes, then hand the completed bundle
+		// to the local runtime off-thread.
 		ObservationBundler.complete(client, observation).thenAccept(bundle -> {
 			ClientHudState.set(agentName + " - Thinking");
 			RuntimeClient.decide(bundle.toString()).whenComplete((response, error) ->
-					client.execute(() -> onRuntimeResponse(client, requestId, response, error)));
+					client.execute(() -> onRuntimeResponse(client, requestId, agentId, response, error)));
 		});
 	}
 
-	private static void onRuntimeResponse(Minecraft client, String requestId,
+	private static void onRuntimeResponse(Minecraft client, String requestId, String agentId,
 			java.net.http.HttpResponse<String> response, Throwable error) {
 		if (client.player == null) {
 			return;
@@ -76,6 +86,29 @@ public final class ClientNetworking {
 			return;
 		}
 		ClientPlayNetworking.send(new ModPayloads.DecisionSubmitPayload(requestId, canonical.get()));
+		refreshMemorySummary(client, agentId);
+	}
+
+	/**
+	 * Spec section 15: the runtime compresses recent conversation into a short
+	 * summary and the MOD persists it in the world save (via the server).
+	 * Fire-and-forget; failures just mean slightly staler memory.
+	 */
+	private static void refreshMemorySummary(Minecraft client, String agentId) {
+		RuntimeClient.summarizeMemory(agentId).thenAccept(response -> {
+			if (response.statusCode() != 200) {
+				return;
+			}
+			try {
+				String summary = JsonParser.parseString(response.body())
+						.getAsJsonObject().get("summary").getAsString();
+				if (!summary.isEmpty()) {
+					client.execute(() ->
+							ClientPlayNetworking.send(new ModPayloads.MemoryUpdatePayload(summary)));
+				}
+			} catch (Exception ignored) {
+			}
+		});
 	}
 
 	private ClientNetworking() {

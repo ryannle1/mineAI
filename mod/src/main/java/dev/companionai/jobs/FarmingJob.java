@@ -77,12 +77,15 @@ public class FarmingJob {
 	private boolean crateFullNoteSent;
 
 	private final ArrayDeque<BlockPos> workQueue = new ArrayDeque<>();
+	private int plannedOps;
 	private int harvested;
 	private int replanted;
 	private int seedShortage;
 	private int storedWheat;
 	private int storedSeeds;
 	private boolean stoppedByCrateFull;
+	@Nullable
+	private String pendingPauseHud;
 
 	public FarmingJob(UUID companionUuid, UUID ownerUuid, String fieldId, String crateId,
 			MaintainMode mode, Identifier dimensionId, BlockPos anchorPos, BlockPos cratePos) {
@@ -163,6 +166,7 @@ public class FarmingJob {
 		}
 		companion.setCompanionState(CompanionState.MOVE_TO_AGENT_OBJECT);
 		companion.setLastFieldId(fieldId);
+		sendHud(server, " - Moving to Field Anchor");
 		phase = Phase.MOVE_TO_ANCHOR;
 	}
 
@@ -213,6 +217,7 @@ public class FarmingJob {
 			case HARVEST_ONLY, HARVEST_AND_REPLANT -> workQueue.addAll(scan.mature());
 			case REPLANT_ONLY -> workQueue.addAll(scan.emptyFarmland());
 		}
+		this.plannedOps = workQueue.size();
 		phase = Phase.WORK;
 		cooldown = WORK_INTERVAL_TICKS;
 	}
@@ -259,6 +264,7 @@ public class FarmingJob {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
 					pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.25, 0.25, 0.25, 0.0);
 			cooldown = WORK_INTERVAL_TICKS;
+			sendHud(server, " - Farming " + (plannedOps - workQueue.size()) + "/" + plannedOps);
 		}
 		if (workQueue.isEmpty() && phase == Phase.WORK) {
 			phase = Phase.REPORT;
@@ -337,6 +343,10 @@ public class FarmingJob {
 	}
 
 	private void tickPaused(MinecraftServer server, ServerLevel level) {
+		if (pendingPauseHud != null) {
+			sendHud(server, pendingPauseHud);
+			pendingPauseHud = null;
+		}
 		if (cancelRequested) {
 			stoppedByCrateFull = pauseReason == PauseReason.CRATE_FULL;
 			phase = Phase.REPORT;
@@ -388,6 +398,9 @@ public class FarmingJob {
 			pauseReason = reason;
 			phase = Phase.PAUSED;
 			cooldown = PAUSE_RETRY_TICKS;
+			this.pendingPauseHud = reason == PauseReason.CRATE_FULL
+					? " - Blocked: Agent Crate full"
+					: " - Paused: area not loaded";
 		}
 	}
 
@@ -400,6 +413,7 @@ public class FarmingJob {
 			companion.setCompanionState(CompanionState.IDLE);
 			companion.getNavigation().stop();
 		}
+		dev.companionai.network.CompanionSpeech.sendHud(server, ownerUuid, "");
 		phase = Phase.DONE;
 	}
 
@@ -424,13 +438,21 @@ public class FarmingJob {
 	}
 
 	private void say(MinecraftServer server, Component message) {
-		ServerPlayer owner = server.getPlayerList().getPlayer(ownerUuid);
-		if (owner == null) {
+		CompanionEntity companion = companion(server);
+		if (companion != null) {
+			dev.companionai.network.CompanionSpeech.say(server, companion, ownerUuid, message);
 			return;
 		}
+		ServerPlayer owner = server.getPlayerList().getPlayer(ownerUuid);
+		if (owner != null) {
+			owner.sendSystemMessage(Component.literal("<Companion> ").append(message));
+		}
+	}
+
+	private void sendHud(MinecraftServer server, String suffix) {
 		CompanionEntity companion = companion(server);
 		String name = companion != null ? companion.getName().getString() : "Companion";
-		owner.sendSystemMessage(Component.literal("<" + name + "> ").append(message));
+		dev.companionai.network.CompanionSpeech.sendHud(server, ownerUuid, name + suffix);
 	}
 
 	@Nullable

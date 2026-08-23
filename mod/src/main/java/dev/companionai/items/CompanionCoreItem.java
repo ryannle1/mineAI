@@ -51,12 +51,9 @@ public class CompanionCoreItem extends Item {
 			companion.getNavigation().stop();
 			player.sendOverlayMessage(Component.translatable("message.companionai.recalled",
 					companion.getName().getString()));
-		} else {
-			String module = companion.getInstalledModule().isEmpty()
-					? "none"
-					: companion.getInstalledModule();
-			player.sendSystemMessage(Component.translatable("message.companionai.core_status",
-					companion.getName().getString(), companion.getPersonality(), module));
+		} else if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(serverPlayer,
+					new dev.companionai.network.ModPayloads.OpenCompanionScreenPayload(companion.getId()));
 		}
 		return InteractionResult.SUCCESS_SERVER;
 	}

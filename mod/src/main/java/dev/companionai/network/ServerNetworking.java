@@ -30,6 +30,29 @@ public final class ServerNetworking {
 					FarmingJobs.Result result = FarmingJobs.stop(context.server(), context.player());
 					context.player().sendSystemMessage(result.message());
 				});
+
+		ServerPlayNetworking.registerGlobalReceiver(ModPayloads.CompanionSettingsPayload.TYPE,
+				(payload, context) -> handleSettings(context.server(), context.player(),
+						payload.name(), payload.personalityId()));
+
+		ServerPlayNetworking.registerGlobalReceiver(ModPayloads.MemoryUpdatePayload.TYPE,
+				(payload, context) -> CompanionManager.byOwner(context.server(), context.player().getUUID())
+						.ifPresent(companion -> {
+							String summary = payload.summary();
+							companion.setMemorySummary(
+									summary.length() > 600 ? summary.substring(0, 600) : summary);
+						}));
+	}
+
+	private static void handleSettings(MinecraftServer server, ServerPlayer player,
+			String rawName, String personalityId) {
+		CompanionManager.byOwner(server, player.getUUID()).ifPresent(companion -> {
+			String name = rawName.strip();
+			if (!name.isEmpty() && name.length() <= 32) {
+				companion.setCustomName(Component.literal(name));
+			}
+			companion.setPersonality(dev.companionai.agent.PersonalityPresets.text(personalityId));
+		});
 	}
 
 	/**
@@ -131,8 +154,8 @@ public final class ServerNetworking {
 	}
 
 	public static void say(ServerPlayer player, CompanionEntity companion, Component message) {
-		player.sendSystemMessage(
-				Component.literal("<" + companion.getName().getString() + "> ").append(message));
+		CompanionSpeech.say(((net.minecraft.server.level.ServerLevel) player.level()).getServer(),
+				companion, player.getUUID(), message);
 	}
 
 	private static void clearHud(ServerPlayer player) {

@@ -76,12 +76,68 @@ public final class ModPayloads {
 		}
 	}
 
+	/** S2C: a line the companion just said, shown as a floating speech bubble. */
+	public record CompanionSpeechPayload(int entityId, String text) implements CustomPacketPayload {
+		public static final Type<CompanionSpeechPayload> TYPE = new Type<>(CompanionAiMod.id("companion_speech"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CompanionSpeechPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, CompanionSpeechPayload::entityId,
+				ByteBufCodecs.stringUtf8(512), CompanionSpeechPayload::text,
+				CompanionSpeechPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** S2C: open the companion configuration screen for this entity. */
+	public record OpenCompanionScreenPayload(int entityId) implements CustomPacketPayload {
+		public static final Type<OpenCompanionScreenPayload> TYPE = new Type<>(CompanionAiMod.id("open_screen"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenCompanionScreenPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, OpenCompanionScreenPayload::entityId, OpenCompanionScreenPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** C2S: apply name + personality preset chosen in the companion screen. */
+	public record CompanionSettingsPayload(String name, String personalityId) implements CustomPacketPayload {
+		public static final Type<CompanionSettingsPayload> TYPE = new Type<>(CompanionAiMod.id("companion_settings"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CompanionSettingsPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.stringUtf8(64), CompanionSettingsPayload::name,
+				ByteBufCodecs.stringUtf8(32), CompanionSettingsPayload::personalityId,
+				CompanionSettingsPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** C2S: refreshed memory summary from the runtime, persisted into the world save. */
+	public record MemoryUpdatePayload(String summary) implements CustomPacketPayload {
+		public static final Type<MemoryUpdatePayload> TYPE = new Type<>(CompanionAiMod.id("memory_update"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, MemoryUpdatePayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.stringUtf8(1200), MemoryUpdatePayload::summary, MemoryUpdatePayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(PromptSubmitPayload.TYPE, PromptSubmitPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DecisionSubmitPayload.TYPE, DecisionSubmitPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(JobCancelPayload.TYPE, JobCancelPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CompanionSettingsPayload.TYPE, CompanionSettingsPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(MemoryUpdatePayload.TYPE, MemoryUpdatePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ObservationStatePayload.TYPE, ObservationStatePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HudStatusPayload.TYPE, HudStatusPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CompanionSpeechPayload.TYPE, CompanionSpeechPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenCompanionScreenPayload.TYPE, OpenCompanionScreenPayload.CODEC);
 	}
 
 	private ModPayloads() {
