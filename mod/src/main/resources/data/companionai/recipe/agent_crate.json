@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PIP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "I": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "companionai:agent_crate",
+    "count": 1
+  }
+}

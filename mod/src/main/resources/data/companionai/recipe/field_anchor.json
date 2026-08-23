@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SCS",
+    "CAC",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "companionai:field_anchor",
+    "count": 1
+  }
+}

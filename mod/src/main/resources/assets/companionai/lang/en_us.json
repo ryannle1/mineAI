@@ -1,0 +1,24 @@
+{
+  "item.companionai.companion_core": "Companion Core",
+  "item.companionai.farming_module": "Farming Module",
+  "block.companionai.field_anchor": "Field Anchor",
+  "block.companionai.agent_crate": "Agent Crate",
+  "entity.companionai.companion": "Companion",
+  "container.companionai.agent_crate": "Agent Crate",
+
+  "message.companionai.companion_created": "%s is now your companion. Hold the Core and use it on agent objects to link them.",
+  "message.companionai.core_status": "Companion: %s | Personality: %s | Module: %s",
+  "message.companionai.recalled": "%s recalled to your side.",
+  "message.companionai.anchor_registered": "Field Anchor registered as %s.",
+  "message.companionai.crate_registered": "Agent Crate registered as %s.",
+  "message.companionai.anchor_status": "%s - Mature: %s, Immature: %s, Empty farmland: %s, Linked crate: %s",
+  "message.companionai.anchor_selected": "Selected %s. Now use the Core on an Agent Crate to link it.",
+  "message.companionai.select_anchor_first": "Use the Core on a Field Anchor first to select it.",
+  "message.companionai.selection_gone": "The selected Field Anchor no longer exists.",
+  "message.companionai.linked": "Linked %s to %s.",
+  "message.companionai.not_owner": "That belongs to another player.",
+  "message.companionai.crate_locked": "This Agent Crate is bound to another player.",
+  "message.companionai.not_your_companion": "This is not your companion.",
+  "message.companionai.module_installed": "Farming Module installed. %s can now maintain fields.",
+  "message.companionai.module_already_installed": "%s already has a Farming Module installed."
+}

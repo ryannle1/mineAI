@@ -1,5 +1,11 @@
 package dev.companionai;
 
+import dev.companionai.registry.ModBlockEntities;
+import dev.companionai.registry.ModBlocks;
+import dev.companionai.registry.ModComponents;
+import dev.companionai.registry.ModEntities;
+import dev.companionai.registry.ModItems;
+
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -14,7 +20,12 @@ public class CompanionAiMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Companion AI initializing");
+		ModComponents.init();
+		ModBlocks.init();
+		ModBlockEntities.init();
+		ModItems.init();
+		ModEntities.init();
+		LOGGER.info("Companion AI initialized");
 	}
 
 	public static Identifier id(String path) {

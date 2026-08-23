@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "companionai:block/agent_crate_top",
+    "side": "companionai:block/agent_crate_side"
+  }
+}

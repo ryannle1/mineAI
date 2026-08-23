@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "companionai:block/agent_crate" }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NCN",
+    "SRS",
+    "NPN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:wheat_seeds",
+    "R": "minecraft:redstone",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "companionai:farming_module",
+    "count": 1
+  }
+}

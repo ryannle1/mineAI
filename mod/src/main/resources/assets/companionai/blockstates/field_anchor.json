@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "companionai:block/field_anchor" },
+    "facing=east": { "model": "companionai:block/field_anchor", "y": 90 },
+    "facing=south": { "model": "companionai:block/field_anchor", "y": 180 },
+    "facing=west": { "model": "companionai:block/field_anchor", "y": 270 }
+  }
+}
