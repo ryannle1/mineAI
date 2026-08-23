@@ -19,16 +19,17 @@ docs/      architecture, farming skill, testing notes
 
 ```bash
 # Mod (from mod/; needs JAVA_HOME -> JDK 25)
-./gradlew build        # compile + unit tests + gametests
+./gradlew build        # compile + 18 JUnit tests (DecisionValidator shape battery)
+./gradlew runGametest  # 8 headless in-world gametests (farming invariants)
 ./gradlew runClient    # launch dev Minecraft client with the mod
 
 # Runtime (from runtime/; needs Python >= 3.11 + uv)
 uv sync                # install deps
 uv run python -m app   # start service on 127.0.0.1:8765 (provider=mock by default)
-uv run pytest          # offline test suite (Ollama never required)
+uv run pytest          # 62 offline tests (Ollama never required)
 ```
 
-Live AI (optional, Milestone D+): install Ollama >= 0.12.7, `ollama pull qwen3-vl:2b-instruct`, set `COMPANION_PROVIDER=ollama` (see `runtime/.env.example`). Fallback model: `qwen2.5vl:3b`.
+Live AI: Ollama >= 0.12.7 with `qwen3-vl:2b-instruct` pulled; set `COMPANION_PROVIDER=ollama` (see `runtime/.env.example`). Quality upgrade: `COMPANION_MODEL=qwen3-vl:4b`. Fallback model: `qwen2.5vl:3b`. Known 2B quirks: may pick read-only `farm.inspect` for "collect only"-style prompts (harmless; validator makes anything worse unrepresentable).
 
 ## Toolchain — read before touching mod/ code
 
@@ -65,7 +66,7 @@ Non-negotiable invariants:
 
 - `protocol/observation.schema.json` (mod → runtime) is **inbound-lenient** (`additionalProperties: true`): the mod may add fields before the runtime knows them.
 - `protocol/decision.schema.json` (runtime → mod) is **outbound-strict** (`additionalProperties: false` everywhere): the mod hard-rejects anything unexpected.
-- The runtime narrows the decision schema per request (dynamic enums of the actually-registered ids/tools) and sends it as Ollama's `format` — fully inlined, **never `$ref`/`$defs`** (Ollama grammar bug). `runtime/app/schemas.py: build_decision_format` is the single source of that logic.
+- The runtime narrows the decision schema per request (dynamic enums of the actually-registered ids/tools) and sends it as Ollama's `format` — fully inlined, **never `$ref`/`$defs`** (Ollama grammar bug), as **per-tool oneOf variants whose required arguments are grammatically required** (small models omit anything optional). `runtime/app/schemas.py: build_decision_format` is the single source of that logic.
 - Per-tool argument requirements (inspect: field_id; maintain: field_id+mode, crate_id optional; stop: none) are enforced in code on both sides, not in the schema.
 
 ## Pitfalls
